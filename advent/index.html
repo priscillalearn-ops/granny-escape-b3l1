@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>聖誕抽屜櫃｜做一個每天開一格的降臨曆</title>
+<meta name="description" content="從 12 月 1 日到聖誕節，每天只能打開一個小抽屜。自己填驚喜、產生連結送給朋友或學生。">
+<meta property="og:title" content="聖誕抽屜櫃｜每天開一格">
+<meta property="og:description" content="有人幫你準備了一個降臨曆，每天只能打開一格，不能偷看喔！">
+<style>
+:root{
+  --wood:#b9774a; --wood-d:#8a5230; --wood-l:#d99a68; --wood-dd:#5e3520;
+  --brass:#e6b94f; --brass-d:#a37a22;
+  --cream:#fbf3e4; --ink:#3b2418; --red:#c8423b; --green:#2f6b4f; --night:#1d2a44;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:"Noto Serif TC","Songti TC","PMingLiU",Georgia,serif;
+  color:var(--ink);
+  background:radial-gradient(ellipse at 50% -10%,#34477a 0%,var(--night) 55%,#121a2d 100%) fixed;
+  -webkit-tap-highlight-color:transparent;
+}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:20px 14px 60px}
+.hidden{display:none!important}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:999px;padding:11px 20px;font-weight:700;font-size:16px;
+  background:var(--red);color:#fff;box-shadow:0 3px 0 #8e2a25;transition:transform .1s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #8e2a25}
+.btn.ghost{background:var(--cream);color:var(--ink);box-shadow:0 3px 0 #c9b48f}
+.btn.green{background:var(--green);box-shadow:0 3px 0 #1b4331}
+.btn.small{padding:7px 14px;font-size:14px}
+
+/* ---------- landing ---------- */
+.hero{text-align:center;color:var(--cream);padding:30px 0 10px}
+.hero h1{font-size:clamp(34px,8vw,56px);margin:.2em 0;letter-spacing:.06em;text-shadow:0 3px 0 #0006}
+.hero p{font-size:18px;opacity:.9;margin:.3em 0 1.4em}
+.hero .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:34px 0 0}
+.step{background:#fff1;border:1px solid #fff3;border-radius:14px;padding:14px 16px;color:var(--cream)}
+.step b{display:block;font-size:18px;margin-bottom:4px}
+.mini-cab{margin:26px auto 0;max-width:260px}
+
+/* ---------- cabinet ---------- */
+.title-card{text-align:center;color:var(--cream);margin:6px 0 14px}
+.title-card h2{margin:0;font-size:clamp(24px,6vw,36px);letter-spacing:.05em;text-shadow:0 2px 0 #0007}
+.title-card .sub{opacity:.85;margin-top:6px;font-size:15px}
+.cabinet{position:relative;margin:30px auto 0;max-width:600px;padding:0 6px}
+.crown{position:relative;height:46px;margin:0 6%;
+  background:linear-gradient(var(--wood-l),var(--wood));
+  border-radius:60% 60% 6px 6px/100% 100% 6px 6px;
+  box-shadow:inset 0 -6px 0 var(--wood-d),0 4px 0 var(--wood-dd)}
+.crown .star{position:absolute;left:50%;top:-34px;transform:translateX(-50%);font-size:40px;filter:drop-shadow(0 0 10px #ffd86b)}
+.crown .plate{position:absolute;left:50%;top:13px;transform:translateX(-50%);
+  background:var(--cream);border:2px solid var(--brass-d);border-radius:6px;
+  padding:1px 12px;font-size:13px;font-weight:700;white-space:nowrap;letter-spacing:.1em}
+.body{background:linear-gradient(90deg,var(--wood-d),var(--wood) 6%,var(--wood) 94%,var(--wood-d));
+  border-radius:6px;padding:12px;box-shadow:0 10px 0 var(--wood-dd),0 24px 40px #0008;position:relative}
+.grid{display:grid;gap:9px;grid-auto-flow:dense}
+.legs{display:flex;justify-content:space-between;margin:0 8%}
+.legs i{width:26px;height:26px;background:var(--wood-dd);border-radius:0 0 8px 8px;display:block;margin-top:10px}
+.garland{position:absolute;left:-4px;right:-4px;top:-8px;height:22px;pointer-events:none;
+  background:radial-gradient(circle,#e04a3f 4px,transparent 5px) 0 6px/34px 20px repeat-x,
+             radial-gradient(circle,#ffd86b 3px,transparent 4px) 17px 10px/34px 20px repeat-x}
+
+.drawer{position:relative;aspect-ratio:1/0.82;border:0;padding:0;border-radius:5px;
+  background:#2a160c;perspective:500px}
+.drawer.wide{grid-column:span 2;aspect-ratio:auto}
+.drawer .inside{position:absolute;inset:0;border-radius:5px;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(22px,6vw,34px);background:radial-gradient(#4a2a18,#1d0f07)}
+.drawer .front{position:absolute;inset:0;border-radius:5px;
+  background:linear-gradient(180deg,var(--wood-l),var(--wood) 45%,#a96a40);
+  box-shadow:inset 0 0 0 2px #fff2,inset 0 -4px 0 #0002,0 2px 0 #0004;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  transition:transform .55s cubic-bezier(.3,1.4,.5,1),box-shadow .55s;transform-origin:50% 100%}
+.drawer .label{background:var(--cream);border:2px solid var(--brass);border-radius:4px;
+  min-width:34px;padding:0 6px;font-weight:800;font-size:clamp(13px,3.6vw,18px);line-height:1.5;text-align:center;
+  box-shadow:inset 0 0 0 1px #0001}
+.drawer .knob{width:13px;height:13px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff6cc,var(--brass) 45%,var(--brass-d));
+  box-shadow:0 2px 2px #0006}
+.drawer.today .label{background:#fff;border-color:var(--red);color:var(--red);animation:pulse 1.6s infinite}
+.drawer.today .front{box-shadow:inset 0 0 0 2px #fff2,0 0 0 3px #ffd86b,0 0 18px #ffd86b}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.drawer.open .front{transform:translateY(-62%) scale(.96) rotateX(14deg);box-shadow:0 10px 14px #0007;opacity:.97}
+.drawer.locked:active .front{animation:shake .35s}
+.drawer.shake .front{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px) rotate(-2deg)}75%{transform:translateX(5px) rotate(2deg)}}
+.drawer .lock{position:absolute;right:4px;top:3px;font-size:11px;opacity:.55}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);opacity:0;
+  background:var(--cream);color:var(--ink);padding:10px 18px;border-radius:999px;font-weight:700;
+  box-shadow:0 6px 20px #0007;transition:.25s;z-index:50;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%);opacity:1}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;background:#0b1020cc;display:flex;align-items:center;justify-content:center;z-index:40;padding:18px;
+  animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.note{position:relative;background:var(--cream);border-radius:10px;max-width:440px;width:100%;max-height:88vh;overflow:auto;
+  padding:26px 22px 22px;text-align:center;box-shadow:0 20px 50px #000a;
+  background-image:repeating-linear-gradient(transparent 0 31px,#e7d6b8 31px 32px);
+  animation:pop .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}}
+.note .day{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:2px 14px;font-weight:800;font-size:14px}
+.note .emo{font-size:72px;line-height:1.2;margin:10px 0 4px}
+.note .msg{font-size:19px;line-height:32px;white-space:pre-wrap;word-break:break-word;text-align:left;margin:6px 0 10px}
+.note img{max-width:100%;border-radius:8px;margin:6px 0 10px;border:6px solid #fff;box-shadow:0 4px 10px #0003}
+.note .close{position:absolute;right:10px;top:8px;background:none;border:0;font-size:26px;color:#8a7055}
+.note .link{display:inline-block;margin-top:4px}
+
+/* ---------- editor ---------- */
+.panel{background:var(--cream);border-radius:14px;padding:18px;box-shadow:0 10px 30px #0006;margin-bottom:16px}
+.panel h3{margin:0 0 12px;font-size:20px}
+label.f{display:block;font-size:14px;font-weight:700;margin:10px 0 4px;color:#6b4a33}
+input[type=text],input[type=url],textarea,select{width:100%;font:inherit;font-size:16px;padding:9px 11px;
+  border:2px solid #e2cfae;border-radius:9px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:70px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brass)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.days{display:flex;flex-direction:column;gap:8px}
+details.dayed{background:#fff;border:2px solid #ecdcbf;border-radius:11px;overflow:hidden}
+details.dayed[open]{border-color:var(--brass)}
+details.dayed summary{list-style:none;display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer}
+details.dayed summary::-webkit-details-marker{display:none}
+.dnum{flex:none;width:38px;height:30px;border-radius:6px;background:var(--wood);color:#fff;font-weight:800;
+  display:flex;align-items:center;justify-content:center}
+.dprev{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#7d6450;font-size:15px}
+.dprev.empty{color:#c0a98c;font-style:italic}
+.dbody{padding:0 12px 12px}
+.emopick{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.emopick button{border:0;background:#f6ecd9;border-radius:7px;font-size:20px;width:36px;height:34px}
+.bar{position:sticky;bottom:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
+  background:#1d2a44ee;padding:10px;border-radius:14px;backdrop-filter:blur(6px);z-index:5}
+.sharebox{display:flex;gap:8px;margin-top:8px}
+.sharebox input{font-size:13px}
+.hint{font-size:13px;color:#8a6f58;margin:6px 0 0;line-height:1.6}
+.topnav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.topnav a{color:var(--cream);opacity:.8;text-decoration:none;font-size:15px}
+.footer{text-align:center;color:var(--cream);opacity:.6;font-size:13px;margin-top:28px}
+.counter{color:var(--cream);text-align:center;margin-top:18px;font-size:15px;opacity:.9}
+@media (max-width:420px){.grid{gap:6px}.body{padding:8px}.drawer .knob{width:10px;height:10px}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+
+  <!-- ===== 首頁 ===== -->
+  <section id="landing" class="hidden">
+    <div class="hero">
+      <div style="font-size:54px">🎄</div>
+      <h1>聖誕抽屜櫃</h1>
+      <p>一個小抽屜一天，從 12 月 1 日開到聖誕節。<br>日子還沒到，抽屜就是打不開。</p>
+      <div class="row">
+        <button class="btn" onclick="go('#make')">做一個送人 →</button>
+        <button class="btn ghost" onclick="openDemo()">先看範例</button>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step"><b>① 填抽屜</b>每一格放一句話、一個表情符號，也可以加圖片網址或連結。</div>
+      <div class="step"><b>② 拿連結</b>按「產生分享連結」，內容全部藏在網址裡，不用註冊。</div>
+      <div class="step"><b>③ 每天開一格</b>對方每天只能打開當天和之前的抽屜，偷開會被抖回去。</div>
+    </div>
+    <p class="footer">內容只存在連結裡，沒有上傳到任何伺服器。</p>
+  </section>
+
+  <!-- ===== 編輯器 ===== -->
+  <section id="editor" class="hidden">
+    <div class="topnav"><a href="#" onclick="go('');return false">← 首頁</a><a href="#" onclick="previewDraft();return false">👀 預覽</a></div>
+    <div class="panel">
+      <h3>🎁 抽屜櫃設定</h3>
+      <label class="f">標題（會刻在櫃子上）</label>
+      <input type="text" id="e-title" maxlength="30" placeholder="例如：給小美的聖誕抽屜">
+      <div class="two">
+        <div><label class="f">送給</label><input type="text" id="e-to" maxlength="20" placeholder="小美"></div>
+        <div><label class="f">來自</label><input type="text" id="e-from" maxlength="20" placeholder="Priscilla"></div>
+      </div>
+      <div class="two">
+        <div><label class="f">年份</label><select id="e-year"></select></div>
+        <div><label class="f">開到哪一天</label>
+          <select id="e-n"><option value="24">12/24 平安夜（24 格）</option><option value="25">12/25 聖誕節（25 格）</option></select></div>
+      </div>
+      <label class="f">快速套用範本（只會填入還空著的抽屜）</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost small" onclick="fillTemplate('warm')">💌 暖心小語</button>
+        <button class="btn ghost small" onclick="fillTemplate('vocab')">📚 聖誕英文單字</button>
+        <button class="btn ghost small" onclick="fillTemplate('task')">✅ 每日小任務</button>
+        <button class="btn ghost small" onclick="clearAll()">🗑 全部清空</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>🗄 每一格抽屜</h3>
+      <div class="days" id="days"></div>
+      <p class="hint">圖片請貼「網址」（例如 Google 相簿或 imgur 的圖片連結）。連結可以放歌單、影片、小遊戲。</p>
+    </div>
+    <div class="panel" id="sharepanel">
+      <h3>🔗 分享</h3>
+      <button class="btn green" onclick="makeLink()">產生分享連結</button>
+      <div class="sharebox hidden" id="sharebox">
+        <input type="text" id="sharelink" readonly onclick="this.select()">
+        <button class="btn small" onclick="copyLink()">複製</button>
+      </div>
+      <p class="hint" id="sharehint">改了內容要重新產生一次連結。草稿會自動存在這台裝置上。</p>
+    </div>
+    <div class="bar">
+      <button class="btn ghost small" onclick="previewDraft()">👀 預覽（全部可開）</button>
+      <button class="btn green small" onclick="makeLink()">🔗 產生連結</button>
+    </div>
+  </section>
+
+  <!-- ===== 抽屜櫃本體 ===== -->
+  <section id="viewer" class="hidden">
+    <div class="topnav">
+      <a href="#" id="v-back" onclick="go('');return false">← 我也要做一個</a>
+      <a href="#" id="v-edit" class="hidden" onclick="go('#make');return false">✏️ 回去編輯</a>
+    </div>
+    <div class="title-card">
+      <h2 id="v-title"></h2>
+      <div class="sub" id="v-sub"></div>
+    </div>
+    <div class="cabinet">
+      <div class="crown"><span class="star">⭐</span><span class="plate" id="v-plate"></span></div>
+      <div class="body"><div class="garland"></div><div class="grid" id="grid"></div></div>
+      <div class="legs"><i></i><i></i></div>
+    </div>
+    <div class="counter" id="v-count"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal hidden" id="modal" onclick="if(event.target===this)closeNote()">
+  <div class="note" id="note"></div>
+</div>
+
+<script>
+/* ================= 資料與工具 ================= */
+const DRAFT_KEY='advent_drawer_draft_v1';
+const EMOJIS=['🎁','⭐','🎄','❄️','☃️','🦌','🍪','☕','🧦','🔔','🕯️','🍫','💌','🎶','📚','🧣','🍊','🌟','🤗','💝'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return ''}};
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2300)}
+
+function blankDraft(){
+  const now=new Date();
+  const y=(now.getMonth()===11&&now.getDate()>25)?now.getFullYear()+1:now.getFullYear();
+  return {t:'',to:'',fr:'',y,n:24,d:Array.from({length:25},()=>({e:'',m:'',i:'',l:''}))};
+}
+function loadDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY));if(d&&d.d)return d}catch(e){}return blankDraft()}
+function saveDraft(){localStorage.setItem(DRAFT_KEY,JSON.stringify(draft))}
+let draft=loadDraft();
+
+/* base64url + deflate，把整個抽屜櫃塞進網址 */
+const b64u=bytes=>{let s='';bytes.forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64u=str=>{const s=atob(str.replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(s,c=>c.charCodeAt(0))};
+async function streamBytes(bytes,stream){return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer())}
+function compact(c){
+  const n=c.n, d=c.d.slice(0,n).map(x=>{const o={};if(x.e)o.e=x.e;if(x.m)o.m=x.m;if(x.i)o.i=x.i;if(x.l)o.l=x.l;return o});
+  return {t:c.t,to:c.to,fr:c.fr,y:c.y,n,d};
+}
+async function encode(c){
+  const bytes=new TextEncoder().encode(JSON.stringify(compact(c)));
+  if(window.CompressionStream){try{return 'z'+b64u(await streamBytes(bytes,new CompressionStream('deflate-raw')))}catch(e){}}
+  return 'r'+b64u(bytes);
+}
+async function decode(s){
+  const kind=s[0], bytes=unb64u(s.slice(1));
+  const raw=kind==='z'?await streamBytes(bytes,new DecompressionStream('deflate-raw')):bytes;
+  const c=JSON.parse(new TextDecoder().decode(raw));
+  c.n=c.n===25?25:24; c.y=+c.y||new Date().getFullYear();
+  c.d=Array.from({length:c.n},(_,i)=>Object.assign({e:'',m:'',i:'',l:''},(c.d||[])[i]||{}));
+  return c;
+}
+
+/* ================= 日期鎖 ================= */
+function testToday(){const m=location.search.match(/[?&]today=(\d{4})-(\d{1,2})-(\d{1,2})/);return m?new Date(+m[1],m[2]-1,+m[3]):null}
+function unlockedDay(year){ // 回傳「已經可以開到第幾格」
+  const now=testToday()||new Date();
+  if(now.getFullYear()>year) return 99;
+  if(now.getFullYear()<year||now.getMonth()<11) return 0;
+  return now.getDate();
+}
+
+/* ================= 範本 ================= */
+const TPL={
+  warm:[['☕','早安！今天先替自己泡一杯熱的，慢慢喝。'],['⭐','你比你以為的還要厲害。'],['🎶','今天聽一首會讓你想跳舞的歌。'],['🧦','穿上最暖的襪子，你值得被好好照顧。'],['🍪','去買一個小點心，算我請的（之後跟我拿錢 😆）'],['📸','翻翻相簿，找一張今年最喜歡的照片。'],['🤗','這是一個隔空的擁抱，收下吧。'],['🌙','今晚早點睡，明天的你會謝謝你。'],['💌','傳訊息給一個好久沒聯絡的朋友吧。'],['🍊','吃一顆橘子，維他命 C 補起來！'],['📚','睡前讀五頁書就好，不用多。'],['🌟','寫下今年三件讓你驕傲的事。'],['🧣','今天出門記得戴圍巾！'],['😂','想一件今年最好笑的事，再笑一次。'],['🚶','去散步十分鐘，看看天空。'],['🍫','巧克力時間到了。'],['🕯️','關掉手機半小時，好好發呆。'],['🎬','今晚挑一部想看很久的電影。'],['💪','你已經撐過一整年了，超棒。'],['🦌','聖誕老人說你今年很乖。'],['🎨','隨手畫一個小塗鴉，畫不好也沒關係。'],['🔔','倒數 3 天！想想你最想要的禮物。'],['☃️','明天就是平安夜了，好期待！'],['🎄','平安夜快樂！謝謝你今年一直在。'],['🎁','聖誕快樂！🎅 打開門看看，禮物可能已經在等你了。']],
+  vocab:[['🎄','Christmas tree\n聖誕樹'],['⭐','star\n星星'],['🧦','stocking\n聖誕襪'],['🔔','bell\n鈴鐺'],['🦌','reindeer\n馴鹿'],['🛷','sleigh\n雪橇'],['☃️','snowman\n雪人'],['❄️','snowflake\n雪花'],['🍪','gingerbread\n薑餅'],['🕯️','candle\n蠟燭'],['🎀','ribbon\n緞帶'],['🎁','present / gift\n禮物'],['🧣','scarf\n圍巾'],['🧤','mittens\n連指手套'],['🌿','mistletoe\n槲寄生'],['🎶','carol\n聖誕頌歌'],['👼','angel\n天使'],['🔥','fireplace\n壁爐'],['🍬','candy cane\n拐杖糖'],['🌲','wreath\n花圈'],['🧝','elf\n小精靈'],['🕊️','peace\n和平'],['🌃','Christmas Eve\n平安夜'],['🎅','Santa Claus\n聖誕老人'],['🎄','Merry Christmas!\n聖誕快樂！']],
+  task:[['📝','用英文寫下今天的天氣。'],['🎵','學會一首英文聖誕歌的第一段。'],['📖','讀一篇短短的英文故事。'],['🗣️','跟家人說三句英文。'],['🔤','背 5 個新單字。'],['✏️','用 winter 造一個句子。'],['🎧','聽一首英文歌，寫下聽到的 3 個字。'],['💌','寫一張英文小卡片給朋友。'],['🧠','複習這週的單字。'],['🎨','畫一個雪人，用英文標出身體部位。'],['📚','找出 3 個跟 cold 有關的字。'],['🍪','用英文寫一個餅乾的食譜步驟。'],['🌟','寫下你今年學到的 3 個英文字。'],['🎬','看一段英文卡通 10 分鐘。'],['🗓️','用英文說出這週的七天。'],['❄️','把 snow 開頭的字找出 3 個。'],['🔔','跟著唱 Jingle Bells。'],['🎁','用英文寫下你的願望清單。'],['🧦','數 1 到 20，用英文。'],['🤔','問老師一個英文問題。'],['🦌','說出聖誕老人 9 隻馴鹿中的 3 隻名字。'],['☃️','用 because 造一個句子。'],['📮','寫給聖誕老人一封三句的英文信。'],['🎄','你做到了！Merry Christmas! 🎉'],['🎅','聖誕節快樂！今天放假，不用做任務 😆']]
+};
+function fillTemplate(k){
+  const list=TPL[k];let c=0;
+  for(let i=0;i<25;i++){const d=draft.d[i];if(!d.e&&!d.m&&!d.i&&!d.l){d.e=list[i][0];d.m=list[i][1];c++}}
+  saveDraft();renderEditor();toast(c?`填入了 ${c} 格`:'每一格都有內容了，沒有改動');
+}
+function clearAll(){if(!confirm('確定要清空全部抽屜嗎？'))return;const keep={t:draft.t,to:draft.to,fr:draft.fr,y:draft.y,n:draft.n};draft=Object.assign(blankDraft(),keep);saveDraft();renderEditor()}
+
+/* ================= 編輯器 ================= */
+function renderEditor(){
+  $('#e-title').value=draft.t;$('#e-to').value=draft.to;$('#e-from').value=draft.fr;
+  const ys=$('#e-year'),cy=new Date().getFullYear();ys.innerHTML='';
+  for(const y of [cy,cy+1]){ys.innerHTML+=`<option value="${y}">${y}</option>`}
+  if(![cy,cy+1].includes(+draft.y))draft.y=cy;
+  ys.value=draft.y;$('#e-n').value=draft.n;
+  const box=$('#days');box.innerHTML='';
+  for(let i=0;i<draft.n;i++){
+    const d=draft.d[i];
+    const el=document.createElement('details');el.className='dayed';
+    el.innerHTML=`<summary><span class="dnum">${i+1}</span><span class="dprev"></span><span>▾</span></summary>
+      <div class="dbody">
+        <label class="f">表情符號</label>
+        <input type="text" data-k="e" maxlength="8" placeholder="🎁">
+        <div class="emopick">${EMOJIS.map(e=>`<button type="button">${e}</button>`).join('')}</div>
+        <label class="f">想說的話</label>
+        <textarea data-k="m" maxlength="400" placeholder="12 月 ${i+1} 日的驚喜…"></textarea>
+        <label class="f">圖片網址（選填）</label>
+        <input type="url" data-k="i" placeholder="https://…jpg">
+        <label class="f">連結（選填）</label>
+        <input type="url" data-k="l" placeholder="https://youtube.com/…">
+      </div>`;
+    const prev=el.querySelector('.dprev');
+    const upd=()=>{const t=[d.e,(d.m||'').replace(/\n/g,' '),d.i?'🖼':'',d.l?'🔗':''].filter(Boolean).join(' ');prev.textContent=t||'（空的抽屜）';prev.classList.toggle('empty',!t)};
+    el.querySelectorAll('[data-k]').forEach(inp=>{inp.value=d[inp.dataset.k]||'';inp.oninput=()=>{d[inp.dataset.k]=inp.value.trim()?inp.value:'';saveDraft();upd();staleLink()}});
+    el.querySelectorAll('.emopick button').forEach(b=>b.onclick=()=>{d.e=b.textContent;el.querySelector('[data-k=e]').value=d.e;saveDraft();upd();staleLink()});
+    upd();box.appendChild(el);
+  }
+}
+function bindEditor(){
+  const bind=(id,k,num)=>$(id).oninput=$(id).onchange=e=>{draft[k]=num?+e.target.value:e.target.value;saveDraft();staleLink();if(k==='n')renderEditor()};
+  bind('#e-title','t');bind('#e-to','to');bind('#e-from','fr');bind('#e-year','y',1);bind('#e-n','n',1);
+}
+function staleLink(){if(!$('#sharebox').classList.contains('hidden')){$('#sharehint').textContent='⚠️ 內容改過了，記得重新產生連結。'}}
+function checkDraft(){
+  const empty=draft.d.slice(0,draft.n).filter(d=>!d.e&&!d.m&&!d.i&&!d.l).length;
+  return empty;
+}
+async function makeLink(){
+  const empty=checkDraft();
+  if(empty&&!confirm(`還有 ${empty} 個抽屜是空的，要先產生連結嗎？\n（空抽屜打開會顯示一顆星星）`))return;
+  const code=await encode(draft);
+  const url=location.origin+location.pathname+'#c='+code;
+  $('#sharelink').value=url;$('#sharebox').classList.remove('hidden');
+  $('#sharehint').textContent=`連結長度 ${url.length} 字元。傳給對方就可以了！改了內容要重新產生。`;
+  if(url.length>7000)$('#sharehint').textContent+=' （連結有點長，某些通訊軟體可能截斷，可以縮短文字試試）';
+  copyLink();
+}
+async function copyLink(){
+  const v=$('#sharelink').value;
+  try{await navigator.clipboard.writeText(v);toast('連結已複製 📋')}catch(e){$('#sharelink').select();document.execCommand('copy');toast('連結已複製 📋')}
+}
+async function previewDraft(){const code=await encode(draft);location.hash='#p='+code}
+
+/* ================= 抽屜櫃 ================= */
+let cal=null,calKey='',preview=false;
+function seeded(seed){let s=seed>>>0||1;return()=>((s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0,(s^s>>>7)>>>0)/4294967296)}
+function hash(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function layout(n){
+  // 24 格：5 欄，24 號佔兩格（5×5）；25 格：4 欄，1、24、25 號佔兩格（4×7）
+  return n===24?{cols:5,wide:[24]}:{cols:4,wide:[1,24,25]};
+}
+function openedSet(){try{return new Set(JSON.parse(localStorage.getItem('advent_open_'+calKey))||[])}catch(e){return new Set()}}
+function saveOpened(s){if(!preview)localStorage.setItem('advent_open_'+calKey,JSON.stringify([...s]))}
+
+function renderCabinet(){
+  const c=cal,{cols,wide}=layout(c.n),grid=$('#grid');
+  grid.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  $('#v-title').textContent=c.t||'聖誕抽屜櫃';
+  $('#v-sub').textContent=[c.to&&`給 ${c.to}`,c.fr&&`來自 ${c.fr}`].filter(Boolean).join('　·　')||'一天打開一格';
+  $('#v-plate').textContent=`${c.y} · DECEMBER`;
+  const order=Array.from({length:c.n},(_,i)=>i+1),rnd=seeded(hash(calKey));
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  const opened=openedSet(),can=preview?99:unlockedDay(c.y);
+  grid.innerHTML='';
+  for(const day of order){
+    const d=c.d[day-1],b=document.createElement('button');
+    b.className='drawer'+(wide.includes(day)?' wide':'');
+    const isOpen=opened.has(day);
+    if(day>can)b.classList.add('locked');
+    if(day===can&&!preview)b.classList.add('today');
+    if(isOpen)b.classList.add('open');
+    b.innerHTML=`<div class="inside">${esc(d.e||'⭐')}</div>
+      <div class="front"><span class="label">${day}</span><span class="knob"></span>${day>can?'<span class="lock">🔒</span>':''}</div>`;
+    b.setAttribute('aria-label',`12 月 ${day} 日的抽屜`);
+    b.onclick=()=>tapDrawer(day,b);
+    grid.appendChild(b);
+  }
+  const total=c.n,openCount=[...opened].filter(x=>x<=c.n).length;
+  if(preview)$('#v-count').textContent='👀 預覽模式：每一格都可以打開，不會記錄。';
+  else if(can===0)$('#v-count').textContent=`還沒到 12 月喔～ ${c.y} 年 12 月 1 日開第一格 🎄`;
+  else if(can>=99)$('#v-count').textContent=`已經打開 ${openCount} / ${total} 格。聖誕節過了，全部都能看囉！`;
+  else $('#v-count').textContent=`已經打開 ${openCount} / ${total} 格・今天可以開到第 ${Math.min(can,total)} 格`;
+}
+function tapDrawer(day,el){
+  const can=preview?99:unlockedDay(cal.y);
+  if(day>can){
+    el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+    const now=testToday()||new Date();
+    if(can===0&&(now.getFullYear()<cal.y||now.getMonth()<11))toast(`還沒到 12 月！要等到 12 月 ${day} 日喔 🤫`);
+    else toast(`不能偷看！還要再等 ${day-can} 天 🔒`);
+    return;
+  }
+  const opened=openedSet();
+  if(!opened.has(day)){opened.add(day);saveOpened(opened)}
+  el.classList.add('open');el.classList.remove('today');
+  setTimeout(()=>showNote(day),preview?250:520);
+  if(!preview){const n=[...opened].filter(x=>x<=cal.n).length;const can2=Math.min(can,cal.n);
+    $('#v-count').textContent=can>=99?`已經打開 ${n} / ${cal.n} 格。聖誕節過了，全部都能看囉！`:`已經打開 ${n} / ${cal.n} 格・今天可以開到第 ${can2} 格`}
+}
+function showNote(day){
+  const d=cal.d[day-1],img=safeUrl(d.i),lnk=safeUrl(d.l);
+  const empty=!d.e&&!d.m&&!img&&!lnk;
+  $('#note').innerHTML=`<button class="close" onclick="closeNote()" aria-label="關閉">×</button>
+    <span class="day">12 月 ${day} 日</span>
+    <div class="emo">${esc(d.e||'⭐')}</div>
+    ${d.m?`<div class="msg">${esc(d.m)}</div>`:''}
+    ${empty?'<div class="msg" style="text-align:center">這格是空的，但星星也是一種禮物 ✨</div>':''}
+    ${img?`<img src="${esc(img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
+    ${lnk?`<div><a class="btn green small link" href="${esc(lnk)}" target="_blank" rel="noopener">打開連結 ↗</a></div>`:''}`;
+  $('#modal').classList.remove('hidden');
+  if(day===cal.n&&!preview)burst();
+}
+function closeNote(){$('#modal').classList.add('hidden')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNote()});
+
+function openDemo(){
+  const demo=blankDraft();demo.t='範例：聖誕抽屜櫃';demo.to='你';demo.fr='聖誕抽屜櫃';
+  TPL.warm.forEach((x,i)=>{demo.d[i].e=x[0];demo.d[i].m=x[1]});
+  encode(demo).then(c=>location.hash='#c='+c);
+}
+
+/* ================= 路由 ================= */
+function go(h){location.hash=h}
+async function route(){
+  const h=location.hash;
+  ['#landing','#editor','#viewer'].forEach(s=>$(s).classList.add('hidden'));
+  closeNote();
+  if(h.startsWith('#c=')||h.startsWith('#p=')){
+    preview=h.startsWith('#p=');
+    try{cal=await decode(h.slice(3))}catch(e){toast('這個連結好像壞掉了 😢');go('');return}
+    calKey=String(hash(h.slice(3)));
+    $('#v-edit').classList.toggle('hidden',!preview);
+    $('#v-back').textContent=preview?'← 首頁':'← 我也要做一個';
+    $('#viewer').classList.remove('hidden');renderCabinet();
+    document.title=(cal.t||'聖誕抽屜櫃')+'｜每天開一格';
+  }else if(h==='#make'){
+    $('#editor').classList.remove('hidden');renderEditor();document.title='做一個聖誕抽屜櫃';
+  }else{
+    $('#landing').classList.remove('hidden');document.title='聖誕抽屜櫃｜做一個每天開一格的降臨曆';
+  }
+  scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+bindEditor();route();
+
+/* ================= 下雪 ================= */
+const cv=$('#snow'),cx=cv.getContext('2d');let flakes=[];
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;
+  const n=Math.min(140,Math.floor(innerWidth/7));
+  flakes=Array.from({length:n},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:(Math.random()*2+0.8)*devicePixelRatio,s:Math.random()*0.6+0.3,w:Math.random()*6.28}))}
+addEventListener('resize',size);size();
+let confetti=[];
+function burst(){const col=['#e04a3f','#ffd86b','#2f9b6b','#fff','#7fb6ff'];
+  for(let i=0;i<160;i++)confetti.push({x:cv.width/2,y:cv.height/2,vx:(Math.random()-.5)*16*devicePixelRatio,vy:(Math.random()*-14-4)*devicePixelRatio,c:col[i%5],l:120})}
+(function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='#ffffffcc';
+  for(const f of flakes){f.y+=f.s*devicePixelRatio;f.w+=0.01;f.x+=Math.sin(f.w)*0.4;
+    if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.28);cx.fill()}
+  confetti=confetti.filter(p=>p.l-->0);
+  for(const p of confetti){p.x+=p.vx;p.y+=p.vy;p.vy+=0.5*devicePixelRatio;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,7*devicePixelRatio,4*devicePixelRatio)}
+  requestAnimationFrame(tick)})();
+</script>
+</body>
+</html>
