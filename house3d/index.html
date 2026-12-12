@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Priscilla English｜阿嬤的房子 3D</title>
+<title>阿嬤的房子 3D｜200+ T2W11</title>
 <meta property="og:title" content="阿嬤的房子 3D｜英文單字逃脫">
 <meta property="og:description" content="第一人稱走進恐怖阿嬤的家，每一道門都要先答對英文題才能打開。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Special+Elite&display=swap">
 <style>
+[hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
   --bg:#07060a; --panel:#14101a; --panel2:#1d1724; --line:#3a2b3f;
@@ -71,6 +72,13 @@ body.touch #cross{display:none}
 #qsrc{border:1px solid var(--line);border-radius:999px;padding:2px 8px}
 #qtext{font-size:17px;line-height:1.6;margin-bottom:12px;white-space:pre-wrap}
 #qopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tform{grid-column:1/-1;display:flex;gap:8px}
+#tin{flex:1;min-width:0;font-size:18px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-family:inherit}
+#tin:focus{outline:none;border-color:var(--amber)}
+#tin.right{border-color:var(--green);background:#123222}
+#tin.wrong{border-color:var(--red);background:#3a1119}
+#tres{grid-column:1/-1;font-size:14px;color:#ff9aa9}
+.tform .btn{padding:10px 18px}
 @media (max-width:520px){ #qopts{grid-template-columns:1fr} #qtext{font-size:16px} }
 .opt{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--ink);
   font-size:16px;text-align:left;cursor:pointer;font-family:inherit;line-height:1.35}
@@ -116,6 +124,20 @@ body.touch #cross{display:none}
 #scPause{background:rgba(5,4,9,.7);cursor:pointer}
 #scPause h1{margin-top:28vh}
 #loadErr{color:#ff9aa9}
+#staW{display:inline-block;width:56px;height:8px;background:#241a29;border-radius:4px;overflow:hidden;vertical-align:middle;margin-left:4px}
+#sta{display:block;height:100%;width:100%;background:#63b3ff;transition:background .2s}
+#sta.tired{background:#e0344a}
+#qtimer{height:6px;background:#2a1e2e;border-radius:3px;margin:-2px 0 10px;overflow:hidden}
+#qbar{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e0344a,#ffb547)}
+#hideOv{position:absolute;inset:0;z-index:2;display:none;align-items:center;justify-content:center;pointer-events:none;
+  background:linear-gradient(90deg,#0b0705 0 47%,rgba(255,200,120,.10) 49.5% 50.5%,#0b0705 53% 100%);
+  color:#d8c8b8;font-size:16px;text-align:center;line-height:1.7}
+#hideOv.on{display:flex}
+#hideOv small{color:var(--dim)}
+#candyBtn{position:absolute;right:24px;bottom:calc(132px + env(safe-area-inset-bottom));z-index:3;display:none;
+  background:#3a1e3e;color:#ffd6f0;border:1px solid #a05aa0;border-radius:50%;width:66px;height:66px;font-size:13px;font-weight:700;font-family:inherit}
+body.touch #candyBtn.on{display:block}
+.diffchip{min-width:96px}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
@@ -132,40 +154,46 @@ body.touch #cross{display:none}
     <span class="pill">✅ <b id="okN">0</b>／❌ <b id="ngN">0</b></span>
     <span class="pill">⏱ <b id="clock">0:00</b></span>
     <span class="pill" id="roomName">📍 客廳</span>
+    <span class="pill">🍬 <b id="candyN">0</b></span>
+    <span class="pill">⚡<span id="staW"><i id="sta"></i></span></span>
   </div>
   <canvas id="mini" width="266" height="182"></canvas>
   <div id="prompt"></div>
   <div id="toast"></div>
   <div id="flash"></div>
+  <div id="hideOv"><div>🫣 躲在衣櫃裡…<br><small>按 E／點畫面／「出來」離開<br>阿嬤可能會來翻衣櫃！</small></div></div>
   <div id="joy"><div id="knob"></div></div>
+  <button id="candyBtn">🍬<br>丟糖</button>
   <button id="act">🚪<br>開門</button>
 
   <div id="quiz">
     <div id="qbox">
       <div id="qhead"><span id="qsrc">題目</span><span id="qdoor"></span></div>
+      <div id="qtimer"><i id="qbar"></i></div>
       <div id="qtext"></div>
       <div id="qopts"></div>
       <div id="qexp"></div>
-      <div id="qwarn">⚠️ 作答時阿嬤還是會慢慢走過來…</div>
+      <div id="qwarn">⚠️ 作答時阿嬤不會停下來，時間到也算答錯！</div>
     </div>
   </div>
 
   <!-- 標題 -->
   <div class="screen on" id="scTitle">
-    <h1>阿嬤的房子 3D<small>PRISCILLA ENGLISH · GRANNY'S HOUSE</small></h1>
+    <h1>阿嬤的房子 3D<small>200+ T2W11 · GRANNY'S HOUSE</small></h1>
     <div class="card">
       <b>【故事】</b>你被關在阿嬤家，她正在客廳的搖椅上打瞌睡。房子裡的每一道門都上了「英文鎖」，
       <b>答對題目</b>門才會打開。一打開第一道門，阿嬤就會醒來追你！<br><br>
       <b>【目標】</b>穿過 6 個房間，從玄關的<b>大門</b>逃出去（大門要連續答對 <b>3 題</b>）。<br>
-      答錯 → 阿嬤變快；被阿嬤抓到 → 扣一顆 ❤️，三顆都沒了就失敗。<br><br>
-      <b>【操作】</b>電腦：點畫面鎖定滑鼠，<b>滑鼠</b>轉頭、<b>WASD／方向鍵</b>走、<b>Shift</b> 跑、<b>E</b> 或點左鍵開門、<b>1～4</b> 選答案。<br>
-      手機：<b>左下搖桿</b>走（推到底＝跑）、<b>右半邊滑動</b>轉頭、靠近門按 <b>🚪 開門</b>。<br><br>
-      <b>【題庫】</b>跟「恐怖阿嬤的英文逃脫」用同一份，可以自己挑課。
+      每題有<b>倒數</b>，作答時阿嬤照樣走過來；答錯或時間到 → 阿嬤變快。被抓到扣一顆 ❤️。<br><br>
+      <b>【保命招】</b>⚡ 跑步會耗體力・🍬 撿糖果，丟出去阿嬤會停下來撿・🫣 躲進<b>衣櫃</b>，但她會來翻・
+      🔥 連續答對 3 題，阿嬤會嚇呆一下。<br><br>
+      <b>【題目】</b>200+ 第二期 W11 期末單字測驗原題（二～五大題，共 45 題），照考卷順序出；拼字題要自己打出完整的單字。<br><br>
+      <b>【操作】</b>電腦：點畫面鎖定滑鼠，<b>滑鼠</b>轉頭、<b>WASD／方向鍵</b>走、<b>Shift</b> 跑、<b>E</b> 或左鍵開門／躲衣櫃、<b>Q</b> 丟糖果、<b>1～4</b> 或 <b>A～D</b> 選答案。<br>
+      手機：<b>左下搖桿</b>走（推到底＝跑）、<b>右半邊滑動</b>轉頭、右下按鈕開門／躲衣櫃、<b>🍬</b> 丟糖果。
     </div>
     <div class="row"><button class="btn" id="btnPick" disabled>載入中…</button></div>
     <div class="row">
       <a class="btn ghost" href="https://priscillalearn-ops.github.io/granny-escape-b3l1/">👵 回到恐怖阿嬤逃脫</a>
-      <a class="btn ghost" href="https://priscillalearn-ops.github.io/granny-escape-b3l1/parkour/">🏃 單字跑酷</a>
     </div>
     <div class="sub" style="margin-top:12px">最快逃脫：<span id="best">—</span></div>
     <div class="sub" id="loadErr"></div>
@@ -174,11 +202,13 @@ body.touch #cross{display:none}
   <!-- 選範圍 -->
   <div class="screen" id="scPick">
     <h1 style="font-size:clamp(20px,5vw,30px)">這次要考哪個範圍？</h1>
-    <div class="sub">先選版本或年級縮小範圍，再勾要考的課（可以複選）。</div>
+    <div class="sub">200+ 第二期 W11 期末單字測驗原題（45 題），預設全部都考，也可以只勾一部分。</div>
     <div class="chips" id="fPub"></div>
     <div class="chips" id="fGrade"></div>
     <div class="chips" id="presets"></div>
     <div class="ulist" id="ulist"></div>
+    <div class="sub" style="margin-top:14px">阿嬤有多兇？</div>
+    <div class="chips" id="diff"></div>
     <div class="row">
       <button class="btn" id="btnGo">進入阿嬤家</button>
       <button class="btn ghost" id="btnBack">回上一頁</button>
@@ -206,20 +236,20 @@ body.touch #cross{display:none}
   </div>
 </div>
 
-<!-- 題庫：和單字跑酷共用同一份（由 tools/build_units.py 從主遊戲 index.html 產生） -->
-<script src="../parkour/units.js"></script>
+<!-- 題庫：這個版本自己的，不跟主站共用。要換題目只改 questions.js -->
+<script src="questions.js"></script>
 <script type="module">
 /* ============================================================
    Priscilla English｜阿嬤的房子 3D
    - three.js 由 CDN 載入（importmap）
-   - 題庫（UNITS／PRESETS）沿用 ../parkour/units.js，格式：
+   - 題庫（UNITS／PRESETS）在同資料夾的 questions.js（獨立，不跟主站共用），格式：
      [題目, [選項×4], 正解索引, 解析]
    ============================================================ */
 import * as THREE from 'three';
 
 const $=id=>document.getElementById(id);
 const UNITS=window.UNITS||[], PRESETS=window.PRESETS||[];
-const PUBS=["龍騰","三民乙版","學測","多益"], GRADES=["高一","高二","高三"];
+const PUBS=[], GRADES=[];
 const PICK_KEY="house3d_pick_v1", BEST_KEY="house3d_best_v1";
 const IS_TOUCH=("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches;
 if(IS_TOUCH) document.body.classList.add("touch");
@@ -241,19 +271,17 @@ function buildBank(ids){
   const us=UNITS.filter(u=>ids.includes(u.id));
   (us.length?us:[UNITS[0]]).forEach(u=>{
     ["v","g","c"].forEach(t=>(u[t]||[]).forEach(q=>{
-      if(Array.isArray(q)&&Array.isArray(q[1])&&q[1].length>=2) BANK.push({q,src:(u.src&&u.src[t])||u.short});
+      if(Array.isArray(q)&&Array.isArray(q[1])&&(q[1].length>=2||q[4]==="type")) BANK.push({q,src:(u.src&&u.src[t])||u.short});
     }));
   });
   SELECTED=ids.slice();
 }
 let askOrder=[], askPos=0;
 function pickQ(){
-  if(askPos>=askOrder.length){
-    askOrder=BANK.map((_,i)=>i).sort(()=>Math.random()-.5); askPos=0;
-  }
-  const e=BANK[askOrder[askPos++]], q=e.q;
-  const order=q[1].map((_,k)=>k).sort(()=>Math.random()-.5);
-  return {text:q[0], opts:order.map(k=>q[1][k]), ans:order.indexOf(q[2]), full:q[1][q[2]], exp:q[3]||"", src:e.src};
+  // 照考卷順序出題、選項不打亂（原題原答案）
+  if(askPos>=BANK.length) askPos=0;
+  const e=BANK[askPos++], q=e.q;
+  return {text:q[0], opts:q[1].slice(), ans:q[2], full:q[1][q[2]], exp:q[3]||"", src:e.src, type:q[4]==="type"};
 }
 
 /* ---------- 音效（WebAudio，自己合成） ---------- */
@@ -540,20 +568,57 @@ scene.add(granny);
 const zzz=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex("Zzz…","#9fc3ff"),transparent:true}));
 zzz.scale.set(.6,.22,1); scene.add(zzz);
 
+/* ---------- 難度 ---------- */
+const DIFFS={
+  easy:  {n:"😌 簡單", speed:2.05,quiz:.5, hearts:3,qt:25,ramp:.06,search:.25,lunge:1.2},
+  normal:{n:"😨 普通", speed:2.5, quiz:.75,hearts:3,qt:18,ramp:.1, search:.4, lunge:1.3},
+  hard:  {n:"💀 地獄", speed:2.95,quiz:1,  hearts:2,qt:12,ramp:.14,search:.6, lunge:1.4}
+};
+const DIFF_KEY="house3d_diff_v1";
+let diffK="normal"; try{ const d=localStorage.getItem(DIFF_KEY); if(DIFFS[d]) diffK=d; }catch(e){}
+const DF=()=>DIFFS[diffK];
+function renderDiff(){
+  $("diff").innerHTML=Object.keys(DIFFS).map(k=>`<div class='chip diffchip${k===diffK?" on":""}' data-k='${k}'>${DIFFS[k].n}</div>`).join("");
+  $("diff").querySelectorAll("[data-k]").forEach(el=>el.onclick=()=>{ diffK=el.dataset.k; try{ localStorage.setItem(DIFF_KEY,diffK); }catch(e){} renderDiff(); });
+}
+
+/* ---------- 糖果（撿起來，丟出去阿嬤會停下來撿） ---------- */
+const CANDY_TILES=[[4,4],[9,2],[16,4],[15,10],[10,8]];
+const candies=CANDY_TILES.map(([c,r],i)=>{
+  const g=new THREE.Group(), col=[0xff5fa8,0x5fd0ff,0xffd34a,0x8cff7a,0xc58cff][i%5];
+  const m=new THREE.MeshBasicMaterial({color:col});
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),m));
+  [-1,1].forEach(sd=>{ const w=new THREE.Mesh(new THREE.ConeGeometry(.08,.14,8),m); w.rotation.z=sd*Math.PI/2; w.position.x=sd*.17; g.add(w); });
+  const L=new THREE.PointLight(col,1.2,2.5,2); g.add(L);
+  g.position.set(c*TS,.55,r*TS); scene.add(g);
+  return {c,r,g,taken:false};
+});
+/* 可以躲的衣櫃 */
+const HIDES=[]; for(let r=0;r<H;r++) for(let c=0;c<W;c++) if(MAP[r][c]==="W") HIDES.push({c,r});
+const TAUNTS=[
+  ["Come here, sweetie!","過來呀，小寶貝！"],["Where are you hiding?","你躲在哪裡？"],
+  ["Did you finish your homework?","功課寫完了沒？"],["I can hear you breathing…","我聽到你在喘氣…"],
+  ["You can't escape from Granny!","你逃不出阿嬤的手掌心！"],["Time for your English test!","英文小考時間到！"],
+  ["Don't make Granny angry!","別惹阿嬤生氣！"],["I made you some cookies…","阿嬤幫你烤了餅乾喔…"]
+];
+
 /* ---------- 遊戲狀態 ---------- */
 let S=null, running=false, paused=false;
 function newGame(){
   return {
     x:startTile[0]*TS, z:startTile[1]*TS, yaw:Math.PI/2*-1+Math.PI, pitch:0, // 一開始面向門 1（東）
-    hearts:3, ok:0, ng:0, wrong:[], t:0, doorsOpen:0,
-    g:{x:grannyHome[0]*TS, z:grannyHome[1]*TS, state:"sleep", timer:0, speed:1.75, path:[], repath:0, stun:0, yaw:0},
-    bob:0, beat:0, stepT:0, quiz:null, over:false, hurtT:0
+    hearts:DF().hearts, maxH:DF().hearts, ok:0, ng:0, wrong:[], t:0, doorsOpen:0,
+    g:{x:grannyHome[0]*TS, z:grannyHome[1]*TS, state:"sleep", timer:0, speed:DF().speed, path:[], repath:0, stun:0, yaw:0,
+       target:null, toHide:false, searchT:4, gstepT:0, tauntT:7},
+    bob:0, beat:0, stepT:0, quiz:null, over:false, hurtT:0, sta:1, tired:false, candy:0, combo:0, bestCombo:0, hidden:null
   };
 }
 function resetWorld(){
   doors.forEach(d=>{ d.open=false; d.ang=0; d.got=0; d.pivot.rotation.y=0; d.lock.visible=true;
     d.sign.material.map=signTex("🔒 "+d.label,d.exit?"#ff6070":"#ffb547"); });
   outside.visible=false;
+  candies.forEach(k=>{ k.taken=false; k.g.visible=true; });
+  $("hideOv").classList.remove("on");
 }
 function startGame(){
   buildBank([...pickSet]);
@@ -572,9 +637,11 @@ function startGame(){
 /* ---------- 輸入 ---------- */
 const keys={};
 addEventListener("keydown",e=>{
+  if(e.target&&e.target.tagName==="INPUT") return;   // 正在打字
   const k=e.key.toLowerCase(); keys[k]=true;
-  if(S&&S.quiz&&!S.quiz.locked&&/^[1-4]$/.test(k)) answer(+k-1);
+  if(S&&S.quiz&&!S.quiz.locked&&!S.quiz.q.type&&/^[1-4a-d]$/.test(k)) answer(/[a-d]/.test(k)?"abcd".indexOf(k):+k-1);
   else if(k==="e"&&running&&!paused&&S&&!S.quiz) tryInteract();
+  else if(k==="q"&&running&&!paused&&S&&!S.quiz) throwCandy();
   if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)) e.preventDefault();
 });
 addEventListener("keyup",e=>{ keys[e.key.toLowerCase()]=false; });
@@ -630,6 +697,8 @@ addEventListener("touchend",e=>{
 addEventListener("touchcancel",()=>{ joy.id=null; joy.x=joy.y=0; $("knob").style.transform=""; lookT.id=null; });
 $("act").addEventListener("touchstart",e=>{ e.preventDefault(); audioInit(); tryInteract(); },{passive:false});
 $("act").addEventListener("click",()=>tryInteract());
+$("candyBtn").addEventListener("touchstart",e=>{ e.preventDefault(); throwCandy(); },{passive:false});
+$("candyBtn").addEventListener("click",()=>throwCandy());
 
 /* ---------- 找面前的門 ---------- */
 function nearDoor(){
@@ -646,10 +715,42 @@ function nearDoor(){
   }
   return best;
 }
+function nearHide(){
+  if(!S||S.hidden) return null;
+  const fx=-Math.sin(S.yaw), fz=-Math.cos(S.yaw);
+  for(const h of HIDES){
+    const dx=h.c*TS-S.x, dz=h.r*TS-S.z, dist=Math.hypot(dx,dz);
+    if(dist<2.1&&(dx*fx+dz*fz)/(dist||1)>.4) return h;
+  }
+  return null;
+}
+function hide(h){
+  const G=S.g;
+  if(G.state==="chase"&&G.stun<=0&&Math.hypot(S.x-G.x,S.z-G.z)<3.2){ toast("阿嬤就在旁邊，她<b>看到你了</b>！躲不了！",1600,"bad"); sfx.bad(); return; }
+  S.hidden={c:h.c,r:h.r,t:0}; sfx.creak();
+  $("hideOv").classList.add("on");
+  if(G.state==="chase"){ G.state="search"; G.target=null; G.toHide=false; G.searchT=3.5; G.path=[]; }
+  toast("🫣 你躲進衣櫃了…別出聲。",1600);
+}
+function unhide(msg){
+  if(!S.hidden) return;
+  S.hidden=null; $("hideOv").classList.remove("on"); sfx.creak();
+  if(S.g.state==="search"){ S.g.state="chase"; S.g.path=[]; }
+  if(msg) toast(msg,1800);
+}
+function throwCandy(){
+  if(!running||paused||!S||S.over||S.quiz) return;
+  if(S.candy<=0){ toast("你身上沒有糖果。地圖上的彩色點可以撿！",1500); return; }
+  const G=S.g;
+  if(G.state==="sleep"||G.state==="wake"){ toast("阿嬤還沒醒，糖果先留著。",1400); return; }
+  S.candy--; G.stun=Math.max(G.stun,4.5); G.path=[];
+  sfx.ok(); toast("🍬 你把糖果丟出去——阿嬤停下來撿（4.5 秒）！",1800,"good"); updateHUD();
+}
 function tryInteract(){
   if(!running||paused||!S||S.over||S.quiz) return;
+  if(S.hidden){ unhide("你從衣櫃出來了。"); return; }
   const d=nearDoor();
-  if(!d) return;
+  if(!d){ const h=nearHide(); if(h) hide(h); return; }
   // 一定要照順序開門
   const prev=doors.filter(x=>!x.exit&&x.n<d.n&&!x.open);
   if(prev.length){ toast("這道門卡住了，先打開 "+prev[0].label+"。",1800,"bad"); return; }
@@ -659,34 +760,47 @@ function tryInteract(){
 /* ---------- 答題 ---------- */
 function openQuiz(d){
   const q=pickQ();
-  S.quiz={d,q,locked:false};
+  const qt=DF().qt*(q.type?1.7:1);
+  S.quiz={d,q,locked:false,tLeft:qt,tMax:qt};
+  $("qbar").style.width="100%";
   if(locked()) document.exitPointerLock();
   $("qsrc").textContent=q.src||"題目";
   $("qdoor").textContent=d.exit?`🚪 大門：還要答對 ${d.need-d.got} 題`:`🔒 ${d.label}`;
   $("qtext").innerHTML=esc(q.text).replace(/_{2,}|（\s*）|\(\s*\)/g,m=>"<b>"+m+"</b>");
   $("qexp").innerHTML="";
-  $("qopts").innerHTML=q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><i>${i+1}</i>${esc(o)}</button>`).join("");
-  $("qopts").querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  if(q.type){
+    $("qopts").innerHTML=`<form id="tform" class="tform"><input id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="在這裡打出完整的單字"><button class="btn" type="submit">送出</button></form><div id="tres"></div>`;
+    $("tform").onsubmit=e=>{ e.preventDefault(); const v=$("tin").value; if(!v.trim()) return; answer(norm(v)===norm(q.full)?q.ans:-2,v); };
+    setTimeout(()=>{ try{ $("tin").focus(); }catch(e){} },50);
+  }else{
+    $("qopts").innerHTML=q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><i>(${"ABCD"[i]})</i>${esc(o)}</button>`).join("");
+    $("qopts").querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  }
   $("qwarn").style.display=S.g.state==="sleep"?"none":"block";
   $("quiz").classList.add("on");
   $("prompt").classList.remove("on"); $("act").classList.remove("on");
 }
-function answer(i){
+const norm=v=>String(v).toLowerCase().replace(/[’'`]/g,"'").replace(/[;,.!?，；。]/g," ").replace(/\s+/g," ").trim();
+function answer(i,typed){
   const Q=S&&S.quiz; if(!Q||Q.locked) return;
   Q.locked=true;
   const btns=[...$("qopts").querySelectorAll(".opt")];
   btns.forEach(b=>b.disabled=true);
-  btns[Q.q.ans].classList.add("right");
+  if(btns[Q.q.ans]) btns[Q.q.ans].classList.add("right");
+  if(Q.q.type){ const tin=$("tin"); if(tin){ tin.disabled=true; tin.blur(); tin.classList.add(i===Q.q.ans?"right":"wrong"); }
+    if(typed!=null&&i!==Q.q.ans) $("tres").innerHTML="你寫的：<s>"+esc(typed)+"</s>"; }
   const ok=i===Q.q.ans;
   if(ok){
-    S.ok++; sfx.ok();
-    $("qexp").innerHTML="✅ 答對了！"+(Q.q.exp?"<br>💡 "+esc(Q.q.exp):"");
+    S.ok++; S.combo++; S.bestCombo=Math.max(S.bestCombo,S.combo); sfx.ok();
+    let extra="";
+    if(S.combo%3===0&&S.g.state==="chase"){ S.g.stun=Math.max(S.g.stun,3); extra=`<br>🔥 連對 ${S.combo} 題！阿嬤被你的英文<b>嚇呆 3 秒</b>！`; }
+    $("qexp").innerHTML="✅ 答對了！"+(Q.q.exp?"<br>💡 "+esc(Q.q.exp):"")+extra;
   }else{
-    S.ng++; sfx.bad(); btns[i].classList.add("wrong");
+    S.ng++; S.combo=0; sfx.bad(); if(btns[i]) btns[i].classList.add("wrong");
     S.wrong.push({q:Q.q.text,a:Q.q.full,e:Q.q.exp});
-    S.g.speed=Math.min(3.1,S.g.speed+.15);
+    S.g.speed=Math.min(4,S.g.speed+.18);
     if(Q.d.exit) Q.d.got=0;
-    $("qexp").innerHTML="❌ 正確答案是 <b>"+esc(Q.q.full)+"</b>"+(Q.q.exp?"<br>💡 "+esc(Q.q.exp):"")+
+    $("qexp").innerHTML=(i===-1?"⏰ <b style='color:#ff9aa9'>時間到！</b> ":"❌ ")+"正確答案是 <b>"+esc(Q.q.full)+"</b>"+(Q.q.exp?"<br>💡 "+esc(Q.q.exp):"")+
       "<br><span style='color:#ff9aa9'>阿嬤聽到了，走得更快了！</span>"+(Q.d.exit?"<br>大門的連續答對歸零。":"");
   }
   updateHUD();
@@ -705,6 +819,7 @@ function answer(i){
 }
 function openDoor(d){
   d.open=true; d.lock.visible=false; S.doorsOpen++; sfx.creak();
+  if(S.g.state!=="sleep") S.g.speed=Math.min(4,S.g.speed+DF().ramp);
   d.sign.material.map=signTex("✓ "+d.label,"#4ad07a");
   if(d.exit){ outside.visible=true; toast("大門開了！快跑出去！🏃",2200,"good"); }
   else toast(`🔓 ${d.label} 打開了！`,1400,"good");
@@ -746,7 +861,8 @@ function farthestFrom(c0,r0){
 /* ---------- 更新 ---------- */
 function updateHUD(){
   if(!S) return;
-  $("hearts").textContent="❤️".repeat(S.hearts)+"🖤".repeat(Math.max(0,3-S.hearts));
+  $("hearts").textContent="❤️".repeat(S.hearts)+"🖤".repeat(Math.max(0,S.maxH-S.hearts));
+  $("candyN").textContent=S.candy; $("candyBtn").classList.toggle("on",S.candy>0);
   $("doorsN").textContent=S.doorsOpen; $("okN").textContent=S.ok; $("ngN").textContent=S.ng;
 }
 function tryMove(nx,nz){
@@ -766,7 +882,13 @@ function stepPlayer(dt){
   if(joy.id!==null){ mx+=joy.x; mz+=joy.y; if(Math.hypot(joy.x,joy.y)>.92) run=true; }
   const m=Math.hypot(mx,mz);
   if(m>1){ mx/=m; mz/=m; }
-  const sp=(run?4.6:2.9)*(m>.05?1:0);
+  // 體力：跑步會耗，沒力要等回到 35% 才能再跑
+  if(S.tired&&S.sta>.35) S.tired=false;
+  run=run&&!S.tired&&m>.05;
+  if(run){ S.sta-=dt*.3; if(S.sta<=0){ S.sta=0; S.tired=true; toast("😮‍💨 跑不動了！先用走的…",1200,"bad"); } }
+  else S.sta=Math.min(1,S.sta+dt*(m>.05?.14:.24));
+  $("sta").style.width=(S.sta*100)+"%"; $("sta").classList.toggle("tired",S.tired);
+  const sp=(run?4.7:2.9)*(m>.05?1:0);
   if(sp){
     const sin=Math.sin(S.yaw), cos=Math.cos(S.yaw);
     const vx=(mx*cos+mz*sin)*sp, vz=(-mx*sin+mz*cos)*sp;
@@ -774,6 +896,9 @@ function stepPlayer(dt){
     S.bob+=dt*(run?13:9);
     S.stepT-=dt; if(S.stepT<=0){ sfx.step(); S.stepT=run?.3:.45; }
   }
+  // 撿糖果
+  candies.forEach(k=>{ if(!k.taken&&Math.hypot(k.c*TS-S.x,k.r*TS-S.z)<1){ k.taken=true; k.g.visible=false; S.candy++;
+    tone(880,.1,"triangle",.2); tone(1320,.15,"triangle",.18,0,.08); toast("🍬 撿到糖果！阿嬤靠近時按 <b>Q</b>／🍬 丟出去。",2000,"good"); updateHUD(); } });
   // 出口
   const ex=doors.find(d=>d.exit);
   if(ex&&ex.open&&S.x<ex.c*TS+.4&&Math.abs(S.z-ex.r*TS)<TS/2) endGame(true);
@@ -784,18 +909,35 @@ function stepGranny(dt){
     chair.rotation.x=Math.sin(S.t*1.2)*.08; zzz.visible=true; zzz.position.set(G.x,1.9+(S.t*.4%1)*.5,G.z); zzz.material.opacity=1-(S.t*.4%1); return; }
   zzz.visible=false; chair.rotation.x*=.95;
   if(G.state==="wake"){ G.timer-=dt; granny.position.y=-.35*Math.max(0,G.timer/2.2); if(G.timer<=0) G.state="chase"; G.eyes=1; return; }
-  if(G.stun>0){ G.stun-=dt; granny.userData.eyeM.color.setHex(0x553333); return; }
+  if(G.stun>0){ G.stun-=dt; granny.userData.eyeM.color.setHex(0x553333);
+    granny.userData.arms.forEach(a=>a.rotation.x*=.9); return; }
   granny.userData.eyeM.color.setHex(0xff2030);
-  const sp=G.speed*(S.quiz?.45:1);
-  const pc=Math.round(S.x/TS), pr=Math.round(S.z/TS);
+  const pd0=Math.hypot(S.x-G.x,S.z-G.z);
+  let sp=G.speed*(S.quiz?DF().quiz:1);
+  if(G.state==="chase"&&pd0<4.5) sp*=DF().lunge;          // 靠近時會衝過來
+  if(G.state==="search"&&!G.toHide) sp*=.8;
+  // 要走去哪裡
+  const gc=Math.round(G.x/TS), gr=Math.round(G.z/TS);
+  let tc=Math.round(S.x/TS), tr=Math.round(S.z/TS), exact=true;
+  if(G.state==="search"){
+    G.searchT-=dt;
+    if(G.searchT<=0){
+      G.searchT=4;
+      if(!G.toHide&&Math.random()<DF().search){ G.toHide=true; G.path=[]; toast("👣 腳步聲…阿嬤朝衣櫃走過來了！",1600,"bad"); }
+    }
+    if(!G.toHide){
+      if(!G.target||(gc===G.target[0]&&gr===G.target[1])) G.target=randomTile(gc,gr);
+      [tc,tr]=G.target; exact=false;
+    }
+  }
   G.repath-=dt;
   if(G.repath<=0||!G.path.length){
-    G.repath=.35;
-    const p=bfs(Math.round(G.x/TS),Math.round(G.z/TS),pc,pr);
+    G.repath=.3;
+    const p=bfs(gc,gr,tc,tr);
     G.path=p?p.slice(1):[];
   }
   let tx,tz;
-  if(G.path.length<=1){ tx=S.x; tz=S.z; } else { tx=G.path[0][0]*TS; tz=G.path[0][1]*TS; }
+  if(G.path.length<=1){ tx=exact?S.x:tc*TS; tz=exact?S.z:tr*TS; } else { tx=G.path[0][0]*TS; tz=G.path[0][1]*TS; }
   const dx=tx-G.x, dz=tz-G.z, d=Math.hypot(dx,dz);
   if(d<.15&&G.path.length>1) G.path.shift();
   else if(d>.01){ const k=Math.min(d,sp*dt)/d; G.x+=dx*k; G.z+=dz*k; }
@@ -803,12 +945,31 @@ function stepGranny(dt){
   let da=want-G.yaw; da=Math.atan2(Math.sin(da),Math.cos(da)); G.yaw+=da*Math.min(1,dt*8);
   granny.position.set(G.x,Math.abs(Math.sin(S.t*7))*.05,G.z); granny.rotation.y=G.yaw;
   granny.userData.arms.forEach((a,i)=>a.rotation.x=-1.2+Math.sin(S.t*7+i*Math.PI)*.35);
+  // 阿嬤的腳步聲（越近越大聲）
+  G.gstepT-=dt;
+  if(G.gstepT<=0){ G.gstepT=sp>3?.28:.4; const v=Math.max(0,1-pd0/16); if(v>.02) tone(55+Math.random()*15,.09,"square",.09*v); }
+  // 嗆聲（順便練英文）
+  G.tauntT-=dt;
+  if(G.tauntT<=0){ G.tauntT=10+Math.random()*7;
+    if(pd0<16&&!S.quiz){ const t=TAUNTS[Math.floor(Math.random()*TAUNTS.length)]; toast(`👵 “<b>${t[0]}</b>”<br><small>${t[1]}</small>`,2400,"bad"); } }
   // 抓到了
   const pd=Math.hypot(S.x-G.x,S.z-G.z);
-  if(pd<.85&&S.hurtT<=0) caught();
+  if(S.hidden){
+    if(G.toHide&&pd<1.05){ unhide(); toast("👵 打開衣櫃：“<b>Found you!</b>” 找到你了！",2200,"bad"); caught(); }
+  }else if(pd<.85&&S.hurtT<=0) caught();
+}
+function randomTile(gc,gr){
+  const seen=new Set([gr*W+gc]), q=[[gc,gr,0]], cand=[];
+  while(q.length){ const [c,r,d]=q.shift();
+    if(d>=3&&tileAt(c,r)===".") cand.push([c,r]);
+    for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nc=c+dc,nr=r+dr,k=nr*W+nc;
+      if(seen.has(k)||solidTile(nc,nr)) continue; seen.add(k); q.push([nc,nr,d+1]); } }
+  return cand.length?cand[Math.floor(Math.random()*cand.length)]:[gc,gr];
 }
 function caught(){
-  S.hearts--; S.hurtT=2; sfx.hurt(); flash(); updateHUD();
+  S.hearts--; S.hurtT=2; S.combo=0; sfx.hurt(); flash(); updateHUD();
+  if(S.hidden) unhide();
+  S.g.state="chase"; S.g.toHide=false;
   if(S.quiz){ S.quiz=null; $("quiz").classList.remove("on"); }
   if(S.hearts<=0) return endGame(false);
   // 阿嬤被丟回最遠的地方
@@ -820,6 +981,7 @@ function endGame(win){
   S.over=true; running=false; document.body.classList.remove("playing");
   if(locked()) document.exitPointerLock();
   $("quiz").classList.remove("on"); $("prompt").classList.remove("on"); $("act").classList.remove("on");
+  $("hideOv").classList.remove("on"); $("candyBtn").classList.remove("on");
   let best=0; try{ best=+(localStorage.getItem(BEST_KEY)||0); }catch(e){}
   const isBest=win&&(!best||S.t<best);
   if(isBest){ try{ localStorage.setItem(BEST_KEY,Math.floor(S.t)); }catch(e){} }
@@ -827,7 +989,7 @@ function endGame(win){
   $("endTitle").textContent=win?(isBest?"🏆 逃出來了！新紀錄！":"🌙 逃出阿嬤家了！"):"被阿嬤抓到了…";
   $("endMsg").innerHTML=win?`花了 <b>${fmtT(S.t)}</b>${best&&!isBest?"（最快："+fmtT(best)+"）":""}，還剩 ${"❤️".repeat(S.hearts)}`
     :`你打開了 <b>${S.doorsOpen}</b> 道門，撐了 <b>${fmtT(S.t)}</b>。`;
-  $("endCard").innerHTML=`答對 <b>${S.ok}</b> 題・答錯 <b>${S.ng}</b> 題`+
+  $("endCard").innerHTML=`難度：<b>${DF().n}</b>・最高連對 <b>${S.bestCombo}</b> 題<br>答對 <b>${S.ok}</b> 題・答錯 <b>${S.ng}</b> 題`+
     (S.ok+S.ng?`（正確率 <b>${Math.round(S.ok*100/(S.ok+S.ng))}%</b>）`:"")+
     "<br>範圍："+SELECTED.map(id=>{ const u=UNITS.find(x=>x.id===id); return u?u.short:id; }).join("、");
   const box=$("wrongList");
@@ -852,12 +1014,14 @@ function drawMini(){
     else if(FURN.includes(ch)) col="#2a2030";
     if(col){ mini.fillStyle=col; mini.fillRect(c*MS,r*MS,MS,MS); }
   }
+  HIDES.forEach(h=>{ mini.fillStyle="#6a4a8a"; mini.fillRect(h.c*MS+2,h.r*MS+2,MS-4,MS-4); });
+  candies.forEach(k=>{ if(k.taken) return; mini.fillStyle="#ff7ac0"; mini.beginPath(); mini.arc(k.c*TS/TS*MS+MS/2,k.r*MS+MS/2,3.5,0,7); mini.fill(); });
   const px=S.x/TS*MS+MS/2, pz=S.z/TS*MS+MS/2;
   mini.fillStyle="#63b3ff"; mini.beginPath(); mini.arc(px,pz,5,0,7); mini.fill();
   mini.strokeStyle="#63b3ff"; mini.lineWidth=2; mini.beginPath(); mini.moveTo(px,pz);
   mini.lineTo(px-Math.sin(S.yaw)*12,pz-Math.cos(S.yaw)*12); mini.stroke();
-  if(S.g.state!=="sleep"||true){
-    mini.fillStyle=S.g.state==="sleep"?"#9a7aaa":"#ff2030";
+  {
+    mini.fillStyle=S.g.state==="sleep"?"#9a7aaa":S.g.stun>0?"#aa8888":"#ff2030";
     mini.beginPath(); mini.arc(S.g.x/TS*MS+MS/2,S.g.z/TS*MS+MS/2,5,0,7); mini.fill();
   }
 }
@@ -875,6 +1039,8 @@ function frame(now){
     else l.L.intensity=l.base*(.92+Math.sin(t*3+i)*.08);
     l.bulb.visible=l.L.intensity>3;
   });
+  // 糖果轉圈
+  candies.forEach((k,i)=>{ if(!k.taken){ k.g.rotation.y=t*2+i; k.g.position.y=.55+Math.sin(t*3+i)*.08; } });
   // 門的動畫
   doors.forEach(d=>{ if(d.open&&d.ang<1){ d.ang=Math.min(1,d.ang+dt*1.4); d.pivot.rotation.y=-d.ang*1.75; } });
 
@@ -884,19 +1050,30 @@ function frame(now){
     stepGranny(dt);
     $("clock").textContent=fmtT(S.t);
     // 互動提示
-    const d=S.quiz?null:nearDoor();
-    if(d){
-      $("prompt").innerHTML=IS_TOUCH?`🔒 ${d.label}：按「開門」答題`:`🔒 ${d.label}：按 <b>E</b> 或點左鍵答題`;
-      $("prompt").classList.add("on"); $("act").classList.add("on");
-    }else{ $("prompt").classList.remove("on"); $("act").classList.remove("on"); }
+    // 作答倒數
+    if(S.quiz&&!S.quiz.locked){
+      S.quiz.tLeft-=dt; $("qbar").style.width=Math.max(0,S.quiz.tLeft/S.quiz.tMax*100)+"%";
+      if(S.quiz.tLeft<=0) answer(-1);
+    }
+    // 躲太久會悶
+    if(S.hidden){ S.hidden.t+=dt; if(S.hidden.t>14) unhide("衣櫃裡太悶了，你只好跑出來！"); }
+    // 互動提示（門 > 衣櫃 > 出來）
+    const d=S.quiz?null:nearDoor(), h=(S.quiz||d)?null:nearHide();
+    let msg="", btn="";
+    if(S.hidden&&!S.quiz){ msg=IS_TOUCH?"按「出來」離開衣櫃":"按 <b>E</b> 離開衣櫃"; btn="🚪<br>出來"; }
+    else if(d){ msg=IS_TOUCH?`🔒 ${d.label}：按「開門」答題`:`🔒 ${d.label}：按 <b>E</b> 或點左鍵答題`; btn="🚪<br>開門"; }
+    else if(h){ msg=IS_TOUCH?"🫣 衣櫃：按「躲起來」":"🫣 衣櫃：按 <b>E</b> 躲進去"; btn="🫣<br>躲起來"; }
+    if(msg){ $("prompt").innerHTML=msg; $("prompt").classList.add("on");
+      if($("act").dataset.b!==btn){ $("act").innerHTML=btn; $("act").dataset.b=btn; } $("act").classList.add("on"); }
+    else{ $("prompt").classList.remove("on"); $("act").classList.remove("on"); }
     // 房間名
     const R=roomOf(Math.round(S.x/TS),Math.round(S.z/TS));
     if(R&&R[0]!==curRoom){ curRoom=R[0]; $("roomName").textContent="📍 "+R[0]; }
     // 心跳＋紅色暈影
     const gd=Math.hypot(S.x-S.g.x,S.z-S.g.z);
-    const danger=S.g.state==="chase"?Math.max(0,1-gd/10):0;
+    const danger=(S.g.state==="chase"||(S.g.state==="search"&&S.g.toHide))&&S.g.stun<=0?Math.max(0,1-gd/10):0;
     $("vig").style.opacity=danger*.9;
-    grannyLight.intensity=S.g.state==="chase"?2.5:0;
+    grannyLight.intensity=S.g.state==="chase"||S.g.state==="search"?2.5:0;
     S.beat-=dt;
     if(danger>.05&&S.beat<=0){ sfx.beat(.4+danger*.6); S.beat=1.1-danger*.7; }
     if(drone) drone.gain.value=.05+danger*.08;
@@ -918,17 +1095,18 @@ outside.visible=false;
 requestAnimationFrame(frame);
 
 /* ---------- 選範圍（和單字跑酷同一套） ---------- */
-let pickSet=new Set(["B3L1"]), pickF={pub:"",grade:""};
+let pickSet=new Set(UNITS.map(u=>u.id)), pickF={pub:"",grade:""};
 try{
-  const d=JSON.parse(localStorage.getItem(PICK_KEY)||localStorage.getItem("parkour_pick_v1")||"{}");
+  const d=JSON.parse(localStorage.getItem(PICK_KEY)||"{}");
   if(d.ids&&d.ids.length) pickSet=new Set(d.ids.filter(id=>UNITS.some(u=>u.id===id)));
   pickF={pub:d.pub||"",grade:d.grade||""};
 }catch(e){}
-if(!pickSet.size||![...pickSet].every(id=>UNITS.some(u=>u.id===id))) pickSet=new Set(UNITS[0]?[UNITS[0].id]:[]);
+if(!pickSet.size||![...pickSet].every(id=>UNITS.some(u=>u.id===id))) pickSet=new Set(UNITS.map(u=>u.id));
 function savePick(){ try{ localStorage.setItem(PICK_KEY,JSON.stringify({ids:[...pickSet],pub:pickF.pub,grade:pickF.grade})); }catch(e){} }
 const uCount=u=>(u.v||[]).length+(u.g||[]).length+(u.c||[]).length;
 const uVisible=u=>(!pickF.pub||u.pub===pickF.pub)&&(!pickF.grade||u.grade===pickF.grade);
 function renderChips(){
+  $("fPub").hidden=$("fGrade").hidden=true; return;
   $("fPub").innerHTML=["全部版本",...PUBS].map(p=>{ const v=p==="全部版本"?"":p;
     return `<div class='chip${pickF.pub===v?" on":""}' data-pub='${v}'>${p}</div>`; }).join("");
   $("fGrade").innerHTML=["全部年級",...GRADES].map(g=>{ const v=g==="全部年級"?"":g;
@@ -937,7 +1115,7 @@ function renderChips(){
   $("fGrade").querySelectorAll("[data-grade]").forEach(el=>el.onclick=()=>{ pickF.grade=el.dataset.grade; savePick(); renderPick(); });
 }
 function renderPick(){
-  renderChips();
+  renderChips(); renderDiff();
   const vis=UNITS.filter(uVisible);
   const ps=PRESETS.filter(p=>p.ids.every(id=>vis.some(u=>u.id===id)));
   $("presets").innerHTML=ps.map((p,i)=>`<div class='chip' data-p='${i}'>🎯 ${p.name}</div>`).join("");
@@ -945,7 +1123,7 @@ function renderPick(){
   const groups={};
   vis.forEach(u=>{ const k=(u.grade||"其他")+"・"+(u.pub||""); (groups[k]=groups[k]||[]).push(u); });
   const order=["高一","高二","高三","其他"];
-  const ks=Object.keys(groups).sort((a,b)=>{
+  const ks=Object.keys(groups).sort((a,b)=>{ if(!order.includes(a.split("・")[0])) return 0;
     const ga=order.indexOf(a.split("・")[0]), gb=order.indexOf(b.split("・")[0]);
     if(ga!==gb) return ga-gb;
     return UNITS.indexOf(groups[a][0])-UNITS.indexOf(groups[b][0]);
@@ -970,7 +1148,7 @@ $("btnRepick").onclick=()=>{ $("scEnd").classList.remove("on"); $("scPick").clas
 (function init(){
   let best=0; try{ best=+(localStorage.getItem(BEST_KEY)||0); }catch(e){}
   $("best").textContent=best?fmtT(best):"還沒有紀錄";
-  if(!UNITS.length){ $("loadErr").textContent="題庫載入失敗（../parkour/units.js），請重新整理。"; return; }
+  if(!UNITS.length){ $("loadErr").textContent="題庫載入失敗（questions.js），請重新整理。"; return; }
   $("btnPick").disabled=false; $("btnPick").textContent="選範圍開始";
   window.__game={get S(){return S;},doors,startGame,answer,openDoor}; // 測試用
 })();
